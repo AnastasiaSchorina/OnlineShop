@@ -1,0 +1,123 @@
+﻿@model BasketViewModel
+
+<div class="offcanvas-body" id="offcanvas-cart-container">
+    @if (Model != null && Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table offCanvasCart-table" id="offCanvasTableProduct">
+                <tbody>
+                    @for (var i = 0; i < Model.Items.Count; i++)
+                    {
+                        <tr data-product-id="@Model.Items[i].Product.Id">
+                            <td class="product-img-td">                         
+                                <img src="@Model.Items[i].Product.ImagePath" alt="">                         
+                            </td>
+                            <td>
+                                <a asp-controller="Product"
+                                   asp-action="Index"
+                                   asp-route-id="@Model.Items[i].Product.Id">
+                                    @Model.Items[i].Product.Name
+                                </a>
+                            </td>
+                            <td>@Model.Items[i].Product.Cost.ToString("c")</td>
+                            <td>@Model.Items[i].Quantity</td>
+                            <td>
+                                <button type="button" class="btn btn-outline-secondary offCanvas-delete-Product"
+                                        data-product-id="@Model.Items[i].Product.Id">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="text-start">Итого</td>
+                        <td colspan="3" id="total-amount">@Model.TotalCost.ToString("c")</td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="text-end">
+                <a asp-area="" asp-controller="Basket" asp-action="Index" class="btn btn-warning">Перейти в корзину</a>
+                <a asp-area="" asp-controller="Order" asp-action="Index" class="btn btn-outline-secondary">Перейти в заказ</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <h4 class="text-center">В вашей корзине пусто!</h4>
+    }
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // Функция для красивого форматирования валюты в рубли
+        const formatCurrency = (value) => {
+            return value.toLocaleString('ru-RU', {
+                style: 'currency',
+                currency: 'RUB'
+            });
+        };
+
+        // Используем делегирование событий на родителе (document или container)
+        document.addEventListener('click', function(event) {
+            const btnDelete = event.target.closest('.offCanvas-delete-Product');
+            if (!btnDelete) return;
+
+            const productId = btnDelete.getAttribute('data-product-id');
+            const row = btnDelete.closest('tr');
+            if (!productId || !row) return;
+
+            if (confirm('Вы действительно хотите удалить этот товар из корзины?')) {
+                // Отправляем запрос на сервер
+                fetch(`/Basket/DeleteAjax/${productId}`, {
+                    method: 'POST'
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error('Ошибка при удалении');
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Если корзина опустела полностью — подменяем контент OffCanvas
+                            if (data.isEmpty) {
+                                const container = document.getElementById('offcanvas-cart-container');
+                                if (container) {
+                                    container.innerHTML = '<h4 class="text-center">В вашей корзине пусто!</h4>';
+                                }
+                            } else {
+                                // Если еще есть товары — удаляем строку из таблицы слева и обновляем итоговую сумму
+                                row.remove();
+                                // Обновляем финальную сумму
+                                const totalAmount = document.getElementById('total-amount');
+                                if (totalAmount) {
+                                    totalAmount.textContent = formatCurrency(data.totalCost);
+                                }
+                             //   alert(data);
+                            }
+
+                            // Синхронизируем счетчик на бейдже шапки сайта
+                            const badgeCountBasket = document.getElementById('badge-count-basket');
+                            if (badgeCountBasket) {
+                                badgeCountBasket.textContent = data.totalNumber;
+                            }
+
+                            // Синхронизируем удаление со строкой на основной странице корзины (если она открыта)
+                            const mainTableRow = document.querySelector(`#basket-table tr[data-product-id="${productId}"]`);
+                            if (mainTableRow) {
+                                mainTableRow.remove();
+                                const mainGrandTotal = document.getElementById('grand-total');
+                                if (mainGrandTotal) {
+                                    mainGrandTotal.textContent = formatCurrency(data.totalCost);
+                                }
+                            }
+                        }
+                    })
+                    .catch(err => console.error('Ошибка при удалении товара:', err));
+            }
+        });
+    });
+</script>

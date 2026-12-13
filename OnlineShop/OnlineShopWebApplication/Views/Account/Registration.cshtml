@@ -1,0 +1,65 @@
+﻿@model Registration
+@{
+    ViewData["Title"] = "Регистрация пользователя";
+}
+
+<div class="container-fluid mb-3 mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-registration bg-white p-3">
+                <h2 class="section-title"><span>Регистрация</span></h2>
+                <div class="row">
+                    <div class="col-md-6 offset-3">
+                        <form method="post">
+                            <div class="text-danger fw-bold text-uppercase" asp-validation-summary="All"></div>
+                            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl"/>
+                            <p>
+                                <!-- Поле логина -->
+                                <label class="form-label label-requared" asp-for="Login"></label>
+                                <input class="form-control" asp-for="Login" />
+                                <span asp-validation-for="Login"></span>
+                            </p>
+                            <p>
+                                <label class="form-label label-requared" asp-for="FirstName"></label><br />
+                                <input class="form-control" asp-for="FirstName" />
+                                <span asp-validation-for="FirstName"></span>
+                            </p>
+                            <p>
+                                <label class="form-label label-requared" asp-for="LastName"></label><br />
+                                <input class="form-control" asp-for="LastName" />
+                                <span asp-validation-for="LastName"></span>
+                            </p>
+                            <p>
+                                <label class="form-label label-requared" asp-for="Phone"></label><br />
+                                <input class="form-control" asp-for="Phone" />
+                                <span asp-validation-for="Phone"></span>
+                            </p>
+                            <p>
+                                <!-- Поле пароля -->
+                                <label class="form-label label-requared" asp-for="Password"></label>
+                                <input class="form-control" asp-for="Password" />
+                                <span asp-validation-for="Password"></span>
+                            </p>
+                            <p>
+                                <!-- Подтверждение пароля -->
+                                <label class="form-label label-requared" asp-for="ConfirmPassword"></label>
+                                <input class="form-control" asp-for="ConfirmPassword" />
+                                <span asp-validation-for="ConfirmPassword"></span>
+                            </p>
+
+                            <div class="text-center m-3">
+                                <button class="btn btn-warning" type="submit">
+                                    Зарегистрироваться
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

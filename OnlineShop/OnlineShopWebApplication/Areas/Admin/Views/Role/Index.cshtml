@@ -1,0 +1,109 @@
+﻿@model List<RoleViewModel>
+
+@{
+    ViewData["Title"] = "Панель администратора - Роли";
+}
+
+<div class="container mb-3 mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-role bg-white p-3 h-100">
+                @if (Model != null && Model.Count > 0)
+                {
+                    <h2 class="section-title"><span>Роли</span></h2>
+                    <div class="row">
+
+                        <div class="col-lg-2">
+                        </div>
+
+                        <div class="col-lg-8">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Наименование роли</th>
+                                            <th>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                                    <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                                                </svg>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (var i = 0; i < Model.Count; i++)
+                                        {
+                                            <tr align="center" class="align-baseline">
+                                                <td class="fw-bold">@(i + 1)</td>
+                                                <td align="left">
+                                                    <h5>@Model[i].Name</h5>
+                                                </td>
+                                                <td>
+                                                    <a class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#Returned_@i">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16">
+                                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708" />
+                                                        </svg>
+                                                    </a>
+
+                                                    <!-- Modal -->
+                                                    <div class="modal fade" id="Returned_@i" tabindex="-1" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="modalWindow" aria-hidden="true">
+                                                        <div class="modal-dialog modal-dialog-centered" role="document">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header">
+                                                                    <h5 class="section-title"><span>Удаление роли</span></h5>
+                                                                </div>
+                                                                <form method="post">
+                                                                    <div class="modal-body">
+                                                                        Вы действительно хотите удалить эту роль "@Model[i].Name"?
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button class="btn btn-warning" type="submit"
+                                                                                asp-area="Admin"
+                                                                                asp-controller="Role"
+                                                                                asp-action="Delete"
+                                                                                asp-route-roleId="@Model[i].Id">
+                                                                            Удалить
+                                                                        </button>
+
+                                                                        <a class="btn btn-outline-secondary" role="button" data-bs-dismiss="modal"
+                                                                           asp-area="Admin"
+                                                                           asp-controller="Role"
+                                                                           asp-action="Index">
+                                                                            Отмена
+                                                                        </a>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                      
+                        <div class="col-lg-2">
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <h2 class="section-title"><span>В хранилище нет ролей!</span></h2>                  
+                }
+
+                <div class="text-center m-3">
+                    <a class="btn btn-warning mb-2 mt-2"
+                       asp-area="Admin"
+                       asp-controller="Role"
+                       asp-action="Add">
+                        Добавить новую роль
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

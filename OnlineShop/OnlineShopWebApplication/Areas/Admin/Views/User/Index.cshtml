@@ -1,0 +1,96 @@
+﻿@model List<UserViewModel>
+
+@{
+    ViewData["Title"] = "Панель администратора - Пользователи";
+}
+
+<div class="container mb-3 mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-users bg-white p-3 h-100">
+                @if (Model != null && Model.Count > 0)
+                {
+                    <h2 class="section-title"><span>Пользователи</span></h2>
+                    <div class="row">
+
+                        <div class="col-lg-1">
+                        </div>
+
+                        <div class="col-lg-10">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-dark">
+                                        <tr align="center">
+                                            <th>#</th>
+                                            <th>Email (логин)</th>
+                                            <th>Имя</th>
+                                            <th>Фамилия</th>
+                                            <th>Телефон</th>
+                                            <th></th>                                           
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (var i = 0; i < Model.Count; i++)
+                                        {
+                                            <tr align="center"@*  class="align-baseline" *@>
+                                                <td class="fw-bold">@(i + 1)</td>
+                                                <td align="left">
+                                                    <a class="btn"
+                                                       asp-area="Admin"
+                                                       asp-controller="User"
+                                                       asp-action="Detail"
+                                                       asp-route-id="@Model[i].Id">
+                                                        <h5>@Model[i].Login</h5>
+                                                    </a>
+                                                </td>
+                                                <td>@Model[i].FirstName</td>
+                                                <td>@Model[i].LastName</td>
+                                                <td>@Model[i].Phone</td>
+                                                <td align="right">
+                                                    <a class="btn btn-warning"
+                                                       asp-area="Admin"
+                                                       asp-controller="User"
+                                                       asp-action="Detail"
+                                                       asp-route-id="@Model[i].Id">
+                                                        Подробнее
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="border-top">
+                                            <td colspan="4" class="text-start fw-bold">
+                                                <h3>Итого</h3>
+                                            </td>
+                                            <td colspan="2" class="text-end fs-5 fw-bold">
+                                                <h3>@Model.Count</h3>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-1">
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <h2 class="section-title"><span>В хранилище нет пользователей!</span></h2>
+                }
+
+                <div class="text-center m-3">
+                    <a class="btn btn-warning mb-2 mt-2"
+                       asp-area="Admin"
+                       asp-controller="User"
+                       asp-action="Add">
+                        Добавить нового пользователя
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

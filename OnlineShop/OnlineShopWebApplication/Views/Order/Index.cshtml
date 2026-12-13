@@ -1,0 +1,114 @@
+﻿@model OrderViewModel
+
+@{
+    ViewData["Title"] = "Заказы";
+}
+
+<form method="post">
+
+<div class="container-fluid mb-3 mt-5">
+    <div class="row">
+        @if (Model != null)
+        {
+            <div class="col-lg-5">
+                <div class="order-content p-3 h-100 bg-white">
+                        <h5 class="section-title"><span>Информация о покупателе</span></h5>
+
+                        <div class="text-danger fw-bold text-uppercase" asp-validation-summary="All"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="DeliveryUser.Name" class="form-label"></label>
+                            <input class="form-control" asp-for="DeliveryUser.Name">
+                            <span asp-validation-for="DeliveryUser.Name"></span>                            
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="DeliveryUser.Address" class="form-label"></label>
+                            <input class="form-control" asp-for="DeliveryUser.Address" />
+                            <span asp-validation-for="DeliveryUser.Address"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="DeliveryUser.Phone" class="form-label"></label><br />
+                            <input class="form-control" asp-for="DeliveryUser.Phone" />
+                            <span asp-validation-for="DeliveryUser.Phone"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="DeliveryUser.Date" class="form-label"></label><br />
+                            <input class="form-control" asp-for="DeliveryUser.Date" />
+                            <span asp-validation-for="DeliveryUser.Date"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="DeliveryUser.Comment" class="form-label"></label><br />
+                            <textarea class="form-control" asp-for="DeliveryUser.Comment" rows="3"></textarea>                         
+                        </div>
+                </div>
+            </div>
+                <div class="col-lg-7">
+                    <div class="order-total p-3 h-100 bg-white">                   
+                        <h5 class="section-title"><span>Информация о заказе</span></h5>
+                        <div class="table-responsive">
+                            <table class="table mb-5 caption-top">
+                                <thead class="table-dark">
+                                    <tr align="center">
+                                        <th scope="col">#</th>
+                                        <th scope="col">Наименование товара</th>
+                                        <th scope="col">Цена, руб.</th>
+                                        <th scope="col">Количество, шт.</th>
+                                        <th scope="col">Стоимость, руб.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (var i = 0; i < Model.Items.Count; i++)
+                                    {
+                                        <tr align="center">
+                                            <td class="fw-bold">@(i + 1)</td>
+                                            <td align="left">@Model.Items[i].Name</td>
+                                            <td align="left">@Model.Items[i].CostProduct.ToString("c")</td>                                          
+                                            <td>@Model.Items[i].Quantity</td>
+                                            <td class="fw-bold">@Model.Items[i].Cost.ToString("c")</td>                                           
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td>
+                                            <h3>Итого</h3>
+                                        </td>
+                                        <td colspan="4" class="text-end">
+                                            <h3>@Model.TotalCost?.ToString("c")</h3>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="d-grid">                       
+                            <button type="submit" asp-controller="Order"
+                               asp-action="Buy" class="btn btn-warning">Оплатить заказ
+                           </button>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="page-order bg-white p-3 h-100">
+                <h2 class="section-title"><span>Нет заказа для оформления!</span></h2>
+                </div>
+            </div>
+
+        }
+
+        <div class="text-center m-3">
+            <a class="btn btn-warning"
+               asp-area=""
+               asp-controller="Home"
+               asp-action="Index">
+                В каталог
+            </a>
+        </div>
+    </div>
+</div>
+</form>
+
+

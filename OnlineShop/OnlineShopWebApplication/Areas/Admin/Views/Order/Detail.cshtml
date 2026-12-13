@@ -1,0 +1,160 @@
+﻿@model OrderViewModel
+@{
+    ViewData["Title"] = "Панель администратора - Детали заказа";
+}
+
+<div class="container-fluid mb-3 mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-detail-order bg-white p-3">
+                @if (Model != null)
+                {
+                    <form method="post">
+
+                        <h2 class="section-title"><span>Детали заказа</span></h2>
+                        <div class="row">
+                            <div class="col-md-6 offset-3">
+
+                                <input type="hidden" name="Id" value="@Model.Id" />
+
+                                <table class="table table-responsive mb-5 caption-top">
+                                    <tr>
+                                        <td class="fw-bold border-end border-bottom border-dark">Заказ</td>
+                                        <td class="border-bottom border-dark">
+
+                                            <table class="table table-hover">
+                                                <tr>
+                                                    <td class="w-25"><span>ID</span></td>
+                                                    <td class="w-auto">@Model.Id</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Стоимость</span></td>
+                                                    <td class="fw-bold w-auto">@Model.TotalCost</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Количество позиций</span></td>
+                                                    <td class="w-auto">@Model.Items.Count</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Количество товаров</span></td>
+                                                    <td class="w-auto">@Model.QuantityProduct</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Статус заказа</span></td>
+                                                    <td class="w-auto">
+                                                        <p>
+                                                            <select asp-for="@Model.Status"
+                                                                    class="form-select list-group-item-success w-50"
+                                                                    asp-items="@Html.GetEnumSelectList<OrderStatusViewModel>()">
+                                                            </select>
+                                                        </p>
+
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Время создания заказа</span></td>
+                                                    <td class="w-auto">@Model.CreationDateTime</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold border-end border-bottom border-dark">Пользователь</td>
+                                        <td class="border-bottom border-dark">
+                                            <table class="table table-hover">
+                                                <tr>
+                                                    <td class="w-25"><span>ID</span></td>
+                                                    <td class="w-auto">@Model.UserId</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold border-end border-bottom border-dark">Покупатель</td>
+                                        <td class="border-bottom border-dark">
+                                            <table class="table table-hover p-0 m-0">
+                                                <tr>
+                                                    <td class="w-25"><span>ID</span></td>
+                                                    <td class="w-auto">@Model.DeliveryUser.Id</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Имя</span></td>
+                                                    <td class="w-auto">@Model.DeliveryUser.Name</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Телефон</span></td>
+                                                    <td class="w-auto">@Model.DeliveryUser.Phone</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Адрес</span></td>
+                                                    <td class="w-auto">@Model.DeliveryUser.Address</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Дата доставки</span></td>
+                                                    <td class="w-auto">@Model.DeliveryUser.Date</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="w-25"><span>Комментарий</span></td>
+                                                    <td class="w-auto">@Model.DeliveryUser.Comment</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold border-end border-dark">Состав заказа</td>
+                                        <td class="border-bottom border-dark">
+                                            <table class="table table-responsive table-hover caption-top">
+                                                <thead class="table-dark">
+                                                    <tr class="align-middle">
+                                                        <th class="text-center">#</th>
+                                                        <th>Наименование товара</th>
+                                                        <th>Цена, руб.</th>
+                                                        <th>Количество, шт.</th>
+                                                        <th>Стоимость, руб.</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (var i = 0; i < Model.Items.Count; i++)
+                                                    {
+                                                        <tr align="center" class="align-baseline">
+                                                            <td class="fw-bold">@(i + 1)</td>
+                                                            <td align="left">@Model.Items[i].Name</td>
+                                                            <td align="left">@Model.Items[i].CostProduct</td>                                                          
+                                                            <td>@Model.Items[i].Quantity</td>
+                                                            <td class="fw-bold">@Model.Items[i].Cost</td>                                                           
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                            </div>
+                        </div>
+
+                        <div class="text-center m-3">
+                            <button class="btn btn-warning" type="submit"
+                                    asp-area="Admin"
+                                    asp-controller="Order"
+                                    asp-action="UpdateStatus"
+                                    asp-route-Id=@Model.Id
+                                    asp-route-status="@Model.Status">
+                                Обновить статус
+                            </button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="page-order bg-white p-3 h-100">
+                            <h2 class="section-title"><span>Такого заказа не существует!</span></h2>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

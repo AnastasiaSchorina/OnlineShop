@@ -1,0 +1,36 @@
+﻿@model CompareViewModel
+
+@{
+    ViewData["Title"] = "Сравнение товара";
+}
+
+<div class="row mt-3">
+
+    @if (Model != null)
+    {
+        foreach (var item in Model.Products)
+        {
+
+            <div class="col-3 mb-3">
+                <div class="card shadow">
+                    <img class="card-img-top" src=@item.ImagesUrls[0]>
+                    <div class="card-body text-center">
+                        <a class="text-success" asp-controller="Product" asp-action="Index" asp-route-id=@item.Id">
+                            <h5>@item.Name</h5>
+                        </a>
+                        <h2 class="text-danger">@item.Cost.ToString("c")</h2>
+                        <a class="btn btn-success" asp-controller="Basket" asp-action="Add" asp-route-id=@item.Id">Добавить в корзину</a>
+                        <h2></h2>
+                        <a class="btn btn-success" asp-controller="Compare" asp-action="Delete" asp-route-id=@item.Id">Удалить</a>
+
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <h2>Здесь будут товары для сравнения.</h2>
+    }
+
+</div>

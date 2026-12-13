@@ -1,0 +1,82 @@
+﻿@model List<OrderViewModel>
+
+@{
+    ViewData["Title"] = "Панель администратора - Заказы";
+}
+
+<div class="container mb-3 mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-users bg-white p-3 h-100">
+                @if (Model != null && Model.Count > 0)
+                {
+                    <h2 class="section-title"><span>Заказы</span></h2>
+                    <div class="row">
+
+                        <div class="col-lg-1">
+                        </div>
+
+                        <div class="col-lg-10">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-dark">
+                                        <tr align="center">
+                                            <th>#</th>
+                                            <th>Сумма</th>
+                                            <th>Статус</th>
+                                            <th>Пользователь (логин)</th>
+                                            <th>Дата</th>
+                                            <th>Время</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (var i = 0; i < Model.Count; i++)
+                                        {
+                                            <tr align="center">
+                                                <td class="fw-bold">@(i + 1)</td>
+                                                <td>@Model[i].TotalCost</td>
+                                                <td>@Model[i].Status</td>
+                                                <td>@Model[i].UserId</td>
+                                                <td>@Model[i].CreationDateTime.ToString("dd.MM.yyyy")</td>
+                                                <td>@Model[i].CreationDateTime.ToString("HH:mm")</td>
+                                                <td align="right">
+                                                    <a class="btn btn-warning"
+                                                       asp-area="Admin"
+                                                       asp-controller="Order"
+                                                       asp-action="Detail"
+                                                       asp-route-OrderId="@Model[i].Id">
+                                                        Подробнее
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="border-top">
+                                            <td colspan="4" class="text-start fw-bold">
+                                                <h3>Итого</h3>
+                                            </td>
+                                            <td colspan="3" class="text-end fs-5 fw-bold">
+                                                <h3>@Model.Count</h3>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-1">
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <h2 class="section-title"><span>В хранилище нет заказов!</span></h2>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+

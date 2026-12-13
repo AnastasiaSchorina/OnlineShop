@@ -1,0 +1,280 @@
+﻿@model BasketViewModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<div class="container-fluid mb-3 mt-5">
+    <div class="row">
+        @if (Model != null && Model.Items.Any())
+        {
+            <div class="col-lg-7">
+                <div class="cart-content p-3 h-100 bg-white">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="basket-table">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Фото</th>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Кол-во</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < Model.Items.Count; i++)
+                                {
+                                    <tr data-product-id="@Model.Items[i].Product.Id" class="basket-item-row">
+                                        <td class="product-img-td">
+                                            <img src="@Model.Items[i].Product.ImagePath" alt="" style="max-width: 60px; height: auto;">
+                                           </td>
+                                        <td>
+                                            <a asp-controller="Product" asp-action="Index" asp-route-id="@Model.Items[i].Product.Id" class="cart-content-title">
+                                                @Model.Items[i].Product.Name
+                                            </a>
+                                        </td>
+                                        <td class="item-price" data-base-cost="@Model.Items[i].Product.Cost">
+                                            @Model.Items[i].Product.Cost.ToString("c")
+                                        </td>
+                                        <td>
+                                            <input type="number" min="1" class="form-control-sm text-center item-quantity"
+                                                   value="@Model.Items[i].Quantity"
+                                                   data-index="@i" />
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-delete-item" data-product-id="@Model.Items[i].Product.Id" title="Удалить товар">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16">
+                                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                                                    <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708" />
+                                                </svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        <a class="btn btn-warning"
+                                           asp-area=""
+                                           asp-controller="Basket"
+                                           asp-action="Clear">
+                                            Очистить корзину
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5" id="cart-summary-container">
+                <div class="cart-summary p-3 h-100 bg-white">
+                    <h5 class="section-title"><span>Общая стоимость заказа</span></h5>
+
+                    <div id="items-summary-list">
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            var lineTotal = Model.Items[i].Product.Cost * Model.Items[i].Quantity;
+                            <div class="d-flex justify-content-between my-4 summary-row" data-product-id="@Model.Items[i].Product.Id">
+                                <h6>@Model.Items[i].Product.Name</h6>
+                                <h6 class="summary-line-total">@lineTotal.ToString("c")</h6>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between my-3 border-top pt-3">
+                        <h3>Итого</h3>
+                        <h3 id="grand-total">@Model.TotalCost.ToString("c")</h3>
+                    </div>
+
+                    <div class="d-grid position-relative">
+                        <a id="checkout-btn" href="@Url.Action("Index", "Order")" class="btn btn-warning">Оформить заказ</a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="page-user bg-white p-3 h-100">
+                    <h2 class="section-title"><span>В корзине пусто!</span></h2>
+                </div>
+            </div>
+        }
+
+
+        <div class="text-center m-3">
+            <a class="btn btn-warning"
+               asp-area=""
+               asp-controller="Home"
+               asp-action="Index">
+                В каталог
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const basketTable = document.getElementById('basket-table');
+        if (!basketTable) return;
+
+        // Функция для красивого форматирования валюты в рубли
+        const formatCurrency = (value) => {
+            return value.toLocaleString('ru-RU', {
+                style: 'currency',
+                currency: 'RUB'
+            });
+        };
+
+        // ==========================================
+        // 1. ОБРАБОТКА ИЗМЕНЕНИЯ КОЛИЧЕСТВА (INPUT)
+        // ==========================================
+        basketTable.addEventListener('input', function(event) {
+            if (!event.target.classList.contains('item-quantity')) return;
+
+            const input = event.target;
+            const row = input.closest('tr');
+            if (!row) return;
+
+            const productId = row.getAttribute('data-product-id');
+
+            let quantity = parseInt(input.value, 10);
+
+
+            // Защита от ввода 0, отрицательных чисел или пустых строк
+            if (isNaN(quantity) || quantity <= 0) {
+                input.value = 1;
+                quantity = 1;
+            }
+
+            // Мгновенный предрасчет стоимости строки (визуально для пользователя)
+            const priceCell = row.querySelector('.item-price');
+            const baseCost = parseFloat(priceCell.getAttribute('data-base-cost'));
+            const lineTotal = baseCost * quantity;
+
+            // Обновляем строку в прайсе справа (summary)
+            const summaryRow = document.querySelector(`.summary-row[data-product-id="${productId}"]`);
+            if (summaryRow) {
+                const summaryLineTotal = summaryRow.querySelector('.summary-line-total');
+                if (summaryLineTotal) {
+                    summaryLineTotal.textContent = formatCurrency(lineTotal);
+                }
+            }
+
+            // Отправка данных на сервер
+            const params = new URLSearchParams();
+            params.append('productId', productId);
+            params.append('quantity', quantity);
+
+            fetch('/Basket/UpdateQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error('Ошибка сети');
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Обновляем итоговую сумму заказа
+                        const grandTotal = document.getElementById('grand-total');
+                        const totalAmount = document.getElementById('total-amount');
+                        const badgeCountBasket = document.getElementById('badge-count-basket');
+
+                        if (grandTotal)
+                            grandTotal.textContent = formatCurrency(data.totalCost);
+                        if (badgeCountBasket)
+                            badgeCountBasket.textContent = data.totalNumber;
+                        if (totalAmount)
+                            totalAmount.textContent = formatCurrency(data.totalCost);
+
+                        // СИНХРОНИЗАЦИЯ С OFFCANVAS:
+                        // Находим строку этого товара в OffCanvas и меняем в ней ячейку количества
+                        const offCanvasRow = document.querySelector(`#offCanvasTableProduct tr[data-product-id="${productId}"]`);
+                        if (offCanvasRow) {
+                            // В OffCanvas ячейка с количеством идет 4-й по счету (td:nth-child(4))
+                            const offCanvasQuantityTd = offCanvasRow.querySelector('td:nth-child(4)');
+                            if (offCanvasQuantityTd) {
+                                offCanvasQuantityTd.textContent = quantity;
+                            }
+
+                            // Обновляем итоговую сумму в OffCanvas
+                            const offCanvasTotal = document.querySelector('#offCanvasTableProduct #total-amount');
+                            if (offCanvasTotal) {
+                                offCanvasTotal.textContent = formatCurrency(data.totalCost);
+                            }
+                        }
+                    }
+                })
+                .catch(err => console.error('Ошибка при обновлении количества:', err));
+        });
+
+        // ==========================================
+        // 2. ОБРАБОТКА УДАЛЕНИЯ (КРЕСТИК)
+        // ==========================================
+        basketTable.addEventListener('click', function(event) {
+            // Проверяем, кликнули ли мы по кнопке удаления (или по иконке внутри неё)
+            const deleteBtn = event.target.closest('.btn-delete-item');
+            if (!deleteBtn) return;
+
+            const productId = deleteBtn.getAttribute('data-product-id');
+            const row = deleteBtn.closest('tr');
+
+            if (!productId || !row) return;
+
+            if (confirm('Вы действительно хотите удалить этот товар из корзины?')) {
+                // Отправляем запрос на сервер
+                fetch(`/Basket/DeleteAjax/${productId}`, {
+                    method: 'POST'
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error('Ошибка при удалении');
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Удаляем строку из таблицы слева
+                            row.remove();
+
+                            // Удаляем строку из чека справа (summary)
+                            const summaryRow = document.querySelector(`.summary-row[data-product-id="${productId}"]`);
+                            if (summaryRow) summaryRow.remove();
+
+                            // ОБНОВЛЯЕМ КОМПОНЕНТ OFFCANVAS:
+                            // Находим и удаляем строку товара из OffCanvas
+                            const offCanvasRow = document.querySelector(`#offCanvasTableProduct tr[data-product-id="${productId}"]`);
+                            if (offCanvasRow) offCanvasRow.remove();
+
+                            // Обновляем итоговую сумму в OffCanvas
+                            const offCanvasTotal = document.querySelector('#offCanvasTableProduct #total-amount');
+                            if (offCanvasTotal) offCanvasTotal.textContent = formatCurrency(data.totalCost);
+
+                            // Обновляем бейдж с общим количеством товаров
+                            const badgeCountBasket = document.getElementById('badge-count-basket');
+                            if (badgeCountBasket) badgeCountBasket.textContent = data.totalNumber;
+
+                            // Обновляем финальную сумму на главной корзине
+                            const grandTotal = document.getElementById('grand-total');
+                            if (grandTotal)
+                            grandTotal.textContent = formatCurrency(data.totalCost);
+
+                            // Если товаров больше нет, перезагружаем страницу, чтобы отобразить "В корзине пусто!" и обновляем OffCanvas контент
+                            if (data.isEmpty) {
+                                const offcanvasContainer = document.getElementById('offcanvas-cart-container');
+                                if (offcanvasContainer) {
+                                    offcanvasContainer.innerHTML = '<h4 class="text-center">В вашей корзине пусто!</h4>';
+                                }
+                                location.reload();
+                            }
+                        }
+                    })
+                    .catch(err => console.error('Ошибка при удалении товара:', err));
+            }
+        });
+    });
+</script>

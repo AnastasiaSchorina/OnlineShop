@@ -1,0 +1,122 @@
+﻿@model CompareViewModel
+
+@{
+    ViewData["Title"] = "Сравнение товаров";
+}
+
+<div class="container-fluid mb-3 mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-favorites bg-white p-3">
+                @if (Model != null && Model.Products?.Count > 0)
+                {
+                    <h2 class="section-title"><span>Сравнение товаров</span></h2>
+                    <div class="row">
+                        <div class="col-md-8 offset-2">
+                            <div class="table-responsive">
+                                <table class="table compareCart-table mb-5 caption-top">
+                                    @for (var i = 0; i < 6; i++)
+                                    {
+                                        <tr>
+                                            @for (var j = 0; j < Model.Products.Count; j++)
+                                            {
+                                                @switch (i)
+                                                {
+                                                    @case 0:
+                                                        {
+                                                            <td class="fw-bold">
+                                                                @(j + 1)
+                                                            </td>
+                                                            break;
+                                                        }
+                                                    @case 1:
+                                                        {
+                                                            <td class="product-img-td">
+                                                                @* <img src=@Model.Products[j].ImagesPaths[0] alt=""> *@
+                                                                <img src=@Model.Products[j].ImagePath alt="">
+                                                            </td>
+                                                            break;
+                                                        }
+                                                    @case 2:
+                                                        {
+                                                            <td>
+                                                                @Model.Products[j].Name
+                                                            </td>
+                                                            break;
+                                                        }
+                                                    @case 3:
+                                                        {
+                                                            <td>
+                                                                @Model.Products[j].Cost
+                                                            </td>
+                                                            break;
+                                                        }
+                                                    @case 4:
+                                                        {
+                                                            <td>
+                                                                @Model.Products[j].Description
+                                                            </td>
+                                                            break;
+                                                        }
+                                                    @case 5:
+                                                        {
+                                                            <td>
+                                                                <a asp-controller="Basket" asp-action="Add" asp-route-id="@Model.Products[j].Id" class="btn btn-outline-secondary add-to-cart">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart-fill" viewBox="0 0 16 16">
+                                                                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2" />
+                                                                    </svg>
+                                                                </a>
+
+                                                                <a class="btn btn-outline-secondary add-to-cart"
+                                                                   asp-controller="Compare"
+                                                                   asp-action="Delete"
+                                                                   asp-route-productId="@Model.Products[j].Id"
+                                                                   asp-route-userId="@Model.UserId">
+
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                                                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                                                                    </svg>
+                                                                </a>
+                                                            </td>
+                                                            break;
+                                                        }
+                                                }
+                                            }
+                                        </tr>
+                                    }
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center m-3">
+                        <a class="btn btn-warning"
+                           asp-controller="Compare"
+                           asp-action="Clear"
+                           asp-route-userId="@Model.UserId">
+                            Очистить список
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="page-order bg-white p-3 h-100">
+                            <h2 class="section-title"><span>В списке сравнения нет товаров!</span></h2>
+                        </div>
+                    </div>
+                }
+
+                <div class="text-center m-3">
+                    <a class="btn btn-warning"
+                       asp-controller="Home"
+                       asp-action="Index">
+                        В каталог
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

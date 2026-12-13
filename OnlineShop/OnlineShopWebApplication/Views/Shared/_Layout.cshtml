@@ -1,0 +1,114 @@
+﻿@using OnlineShop.DB.Postgres
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - OnlineShop</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @*  <link rel="stylesheet" href="~/OnlineShopWebApplication.styles.css" asp-append-version="true" /> *@
+</head>
+<body>
+    <div class="wrapper">
+        @await Html.PartialAsync("Header")
+        <div class="header-bottom sticky-top">
+            <nav class="navbar navbar-expand-lg bg-body-tertiary bg-dark" data-bs-theme="dark">
+                <div class="container-fluid">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="offcanvasNavbar">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" asp-area="" asp-controller="Home" asp-action="Index">Главная</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" @* asp-area="" asp-controller="Account" asp-action="Authorization" *@>О нас</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" @* asp-area="" asp-controller="Account" asp-action="Authorization" *@>Контакты</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" @* asp-area="" asp-controller="Account" asp-action="Authorization" *@>Оплата</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" @* asp-area="" asp-controller="Account" asp-action="Authorization" *@>Доставка</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Каталог
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#">Action</a></li>
+                                    <li><a class="dropdown-item" href="#">Another action</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#">Something else here</a></li>
+                                </ul>
+                            </li>
+                            @if (User.IsInRole(Constants.AdminRoleName))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Панель администратора
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" asp-area="Admin" asp-controller="Order" asp-action="Index">
+                                                Заказы
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-area="Admin"
+                                            asp-controller="User"
+                                            asp-action="Index">Пользователи</a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-area="Admin"
+                                            asp-controller="Role"
+                                            asp-action="Index">Роли</a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-area="Admin"
+                                            asp-controller="Product"
+                                            asp-action="Index">Товары</a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="d-block">
+                        @await Component.InvokeAsync("Favorite")
+
+                        @await Component.InvokeAsync("Compare")
+
+                        @await Component.InvokeAsync("Basket")
+                    </div>
+
+                </div>
+            </nav>
+        </div><!--header-bottom-->
+     
+            <main class="main">    
+                @RenderBody()
+            </main>
+
+        @await Html.PartialAsync("Footer")
+    </div>
+    <button id="top">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-up" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M7.646 2.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 3.707 2.354 9.354a.5.5 0 1 1-.708-.708z" />
+            <path fill-rule="evenodd" d="M7.646 6.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 7.707l-5.646 5.647a.5.5 0 0 1-.708-.708z" />
+        </svg>
+    </button>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+</body>
+</html>
+
