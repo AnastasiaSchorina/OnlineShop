@@ -12,5 +12,6 @@
 
 #### 🧑‍🎓 Работала с массивами, классом.
 
-## Игра
+<img width="1912" height="1041" alt="capture_20261214212140243" src="https://github.com/user-attachments/assets/e2a9a80a-c4f9-473f-b633-901be66a886b" />
+
 
