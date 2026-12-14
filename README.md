@@ -18,7 +18,7 @@
 <p>14. Авторизация и регистрация с помощью ASP.NET Core Identity</p>
 <p>15. AJAX</p>
 
-## Техническая часть
+## Пользователи
 ### Архитектура
 <img width="404" height="553" alt="capture_20261207205442316" src="https://github.com/user-attachments/assets/49dfade7-997c-4336-85fc-ff139e98c3f5" />
 
